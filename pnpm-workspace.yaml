@@ -1,0 +1,5 @@
+allowBuilds:
+  esbuild: true
+  bufferutil: true
+  spawn-sync: true
+  utf-8-validate: true
