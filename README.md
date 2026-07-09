@@ -1,9 +1,17 @@
 # RawSight
 
-A local-first Solana instruction decoder Chrome extension for developers. See what you are actually signing before approving transactions.
+A local-first, zero-knowledge Solana instruction decoder Chrome extension for developers. See what you are actually signing before approving transactions.
 
 ## Screenshots
 *(add screenshot here after testing)*
+
+## Privacy Statement (Local-First & Zero-Knowledge)
+**Your keys, your transactions, your privacy.** 
+RawSight is built from the ground up to be fully self-contained and run 100% locally in your browser.
+- **Local Decoding**: All transaction deserialization, program ID extraction, and instruction parsing are executed in isolated content scripts.
+- **On-Chain Queries**: Only publicly available, on-chain Anchor IDLs are fetched directly from your configured Solana RPC node.
+- **Zero Tracker Policy**: We do not collect telemetry, usage metrics, or transaction history. No server coordinates your data, and zero information leaves your browser.
+- **Custom Auditing**: Perfect for developers who want to inspect and verify custom contracts or local devnet programs without leaking alpha.
 
 ## Tech Stack
 - **Framework**: [WXT](https://wxt.dev/)
@@ -43,7 +51,30 @@ pnpm dev
 ```
 This command starts the development server, compiles all entrypoints, and monitors changes. You can load the unpacked extension in Chrome by navigating to `chrome://extensions`, enabling "Developer mode", and clicking "Load unpacked", then selecting the `.output/chrome-mv3` folder inside the project directory.
 
+## Manual Installation (Production Build)
+To compile and load the production-ready extension manually:
+1. Build the production package:
+   ```bash
+   pnpm build
+   ```
+2. WXT compiles all static assets, JS bundles, and the manifest file into the `.output/chrome-mv3` directory.
+3. Open your Chromium-based browser (Chrome, Brave, Edge, Opera) and navigate to the Extensions settings page (`chrome://extensions`).
+4. Enable **Developer mode** in the top-right corner.
+5. Click **Load unpacked** in the top-left corner.
+6. Select the `.output/chrome-mv3` directory. RawSight is now ready to use!
+
+## Roadmap
+- [ ] Support SPL Token-2022 instructions
+- [ ] Add simulation details (pre-run balance diff and state mutation summaries)
+- [ ] Implement local IDL file sync watcher for smart contract developers
+- [ ] Add transaction decode history log (fully local and searchable)
+
 ## Changelog
+
+### [0.5.0] - 2026-07-09
+- feat: add settings popup (custom RPC overrides, custom IDL file/JSON cache uploads, site permission toggles)
+- feat: expand known program registry with Raydium AMM v4 and Jupiter Aggregator v6 swap layouts
+- chore: package brand icons and finalize manifest settings for Chrome Web Store submission
 
 ### [0.4.0] - 2026-07-09
 - feat: add Shadow DOM overlay UI for decoded transactions (collapsible panel, progressive loading state, IDL fallback)

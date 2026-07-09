@@ -1,8 +1,16 @@
 export default defineContentScript({
   matches: ['<all_urls>'],
   runAt: 'document_start',
-  main() {
+  async main() {
     console.log('RawSight: Content script initialized');
+
+    // Respect per-site toggle
+    const disabledSites = (await storage.getItem<string[]>('sync:disabledSites')) || [];
+    const currentDomain = window.location.hostname;
+    if (disabledSites.includes(currentDomain)) {
+      console.log(`RawSight: Extension is disabled on ${currentDomain}`);
+      return;
+    }
 
     // 1. Inject injected.js into the Main World
     try {

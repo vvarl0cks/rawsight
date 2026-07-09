@@ -28,6 +28,11 @@ export default defineBackground(() => {
         try {
           console.log(`RawSight [Background]: Processing transaction from ${provider || 'unknown'} (tab: ${tabId})`);
 
+          // Fetch custom RPC URL from storage if set
+          const customRpc = await storage.getItem<string>('sync:rpcUrl');
+          const activeRpcUrl = customRpc || rpcUrl;
+          const activeConnection = new Connection(activeRpcUrl, 'confirmed');
+
           // 1. Deserialize transaction
           const buffer = Uint8Array.from(atob(rawTx), c => c.charCodeAt(0));
           const tx = VersionedTransaction.deserialize(buffer);
@@ -50,7 +55,7 @@ export default defineBackground(() => {
             });
 
             // Resolve IDL and optional Program Name
-            const idl = await resolveIdl(programId, connection);
+            const idl = await resolveIdl(programId, activeConnection);
             const known = getKnownProgram(programId);
             const programName = known?.name || undefined;
 

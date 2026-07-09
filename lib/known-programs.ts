@@ -1,3 +1,6 @@
+import raydiumAmmIdl from './idls/raydium_amm.json';
+import jupiterV6Idl from './idls/jupiter_v6.json';
+
 export interface KnownProgram {
   name: string;
   idl: any;
@@ -188,6 +191,14 @@ export const KNOWN_PROGRAMS: Record<string, KnownProgram> = {
         }
       ]
     }
+  },
+  '675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8': {
+    name: 'Raydium AMM',
+    idl: raydiumAmmIdl
+  },
+  'JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4': {
+    name: 'Jupiter Aggregator v6',
+    idl: jupiterV6Idl
   }
 };
 

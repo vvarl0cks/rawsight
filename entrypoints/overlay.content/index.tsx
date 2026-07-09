@@ -85,6 +85,14 @@ export default defineContentScript({
   cssInjectionMode: 'ui',
   
   async main(ctx) {
+    // Respect per-site toggle
+    const disabledSites = (await storage.getItem<string[]>('sync:disabledSites')) || [];
+    const currentDomain = window.location.hostname;
+    if (disabledSites.includes(currentDomain)) {
+      console.log(`RawSight: Extension is disabled on ${currentDomain}`);
+      return;
+    }
+
     const ui = await createShadowRootUi(ctx, {
       name: 'rawsight-overlay-ui',
       position: 'inline',
