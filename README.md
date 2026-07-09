@@ -100,6 +100,9 @@ To verify that instruction decoding is operating correctly (and ensure no regres
 
 ## Changelog
 
+### [0.10.0] - 2026-07-09
+- fix: preserve all transactions when multiple signed via signAllTransactions (adds index-aware batch tab selectors to overlay UI)
+
 ### [0.9.0] - 2026-07-09
 - feat: add timeout (5s) and fail-fast handling in IDL resolution flow
 - feat: differentiate RPC connection issues vs missing IDLs in the overlay UI

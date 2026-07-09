@@ -111,6 +111,9 @@ export default defineBackground(() => {
               decodedInstructions: decodedIxs,
               url,
               timestamp,
+              batchId: typedMsg.payload.batchId,
+              batchIndex: typedMsg.payload.batchIndex,
+              batchSize: typedMsg.payload.batchSize,
             },
           }).catch((err: any) => {
             console.warn('RawSight [Background]: Failed to send TX_DECODED to content script:', err);

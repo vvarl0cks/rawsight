@@ -28,9 +28,9 @@ export default defineContentScript({
       if (event.source !== window) return;
 
       if (event.data?.type === 'SDI_TX_INTERCEPTED') {
-        const { rawTx, provider } = event.data.payload || {};
+        const { rawTx, provider, batchId, batchIndex, batchSize } = event.data.payload || {};
 
-        console.log(`RawSight [Content Script]: Intercepted raw transaction from ${provider || 'unknown'}`);
+        console.log(`RawSight [Content Script]: Intercepted raw transaction from ${provider || 'unknown'} (batchId: ${batchId}, index: ${batchIndex}/${batchSize})`);
 
         // Forward raw transaction payload to the background worker
         browser.runtime.sendMessage({
@@ -40,6 +40,9 @@ export default defineContentScript({
             url: window.location.href,
             timestamp: Date.now(),
             provider,
+            batchId,
+            batchIndex,
+            batchSize,
           },
         }).catch((err: any) => {
           console.warn('RawSight [Content Script]: Failed to send message to background service worker', err);

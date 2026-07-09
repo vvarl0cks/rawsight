@@ -30,6 +30,9 @@ export interface InterceptedTransactionMessage {
     url: string;
     timestamp: number;
     provider?: string;
+    batchId?: string;
+    batchIndex?: number;
+    batchSize?: number;
   };
 }
 
@@ -39,5 +42,8 @@ export interface DecodedTransactionMessage {
     decodedInstructions: DecodedInstruction[];
     url: string;
     timestamp: number;
+    batchId?: string;
+    batchIndex?: number;
+    batchSize?: number;
   };
 }

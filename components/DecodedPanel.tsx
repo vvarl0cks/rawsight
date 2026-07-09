@@ -1,11 +1,22 @@
 import React, { useState } from 'react';
 import { DecodedInstruction } from '../lib/types';
 
-interface DecodedPanelProps {
-  txStatus: 'idle' | 'decoding' | 'decoded';
-  provider?: string;
+export interface BatchTransactionItem {
+  rawTx: string;
   programIds: string[];
   decodedInstructions?: DecodedInstruction[];
+  status: 'decoding' | 'decoded';
+}
+
+export interface DecodedPanelProps {
+  activeBatch: {
+    batchId: string;
+    provider?: string;
+    batchSize: number;
+    transactions: {
+      [index: number]: BatchTransactionItem;
+    };
+  } | null;
   onClear: () => void;
 }
 
@@ -35,17 +46,29 @@ const AccountPubkey: React.FC<{ pubkey: string }> = ({ pubkey }) => {
 };
 
 export const DecodedPanel: React.FC<DecodedPanelProps> = ({
-  txStatus,
-  provider,
-  programIds,
-  decodedInstructions = [],
+  activeBatch,
   onClear,
 }) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [selectedTxIdx, setSelectedTxIdx] = useState<number>(0);
+  const [lastBatchId, setLastBatchId] = useState<string | null>(null);
 
-  if (txStatus === 'idle') {
+  if (!activeBatch) {
     return null;
   }
+
+  // Reset tab selection to 0 when a new batch is intercepted
+  if (activeBatch.batchId !== lastBatchId) {
+    setLastBatchId(activeBatch.batchId);
+    setSelectedTxIdx(0);
+  }
+
+  const { provider, batchSize, transactions } = activeBatch;
+  const selectedTxItem = transactions[selectedTxIdx];
+  
+  // Calculate general batch status
+  const isAnyDecoding = Object.values(transactions).some(t => t.status === 'decoding');
+  const txStatus = isAnyDecoding ? 'decoding' : 'decoded';
 
   const handleToggleCollapse = () => {
     setIsCollapsed(prev => !prev);
@@ -59,17 +82,21 @@ export const DecodedPanel: React.FC<DecodedPanelProps> = ({
           {txStatus === 'decoding' ? (
             <>
               <div className="rawsight-badge-pulse" />
-              <span>Decoding...</span>
+              <span>Decoding Batch ({Object.values(transactions).filter(t => t.status === 'decoded').length}/{batchSize})...</span>
             </>
           ) : (
             <>
-              <span>RawSight: {decodedInstructions.length} Ix</span>
+              <span>RawSight: {batchSize > 1 ? `${batchSize} Transactions` : `${Object.values(transactions)[0]?.decodedInstructions?.length || 0} Ix`}</span>
             </>
           )}
         </button>
       </div>
     );
   }
+
+  const programIds = selectedTxItem ? selectedTxItem.programIds : [];
+  const decodedInstructions = selectedTxItem?.decodedInstructions || [];
+  const currentTxStatus = selectedTxItem ? selectedTxItem.status : 'decoding';
 
   return (
     <div className="rawsight-root">
@@ -98,22 +125,45 @@ export const DecodedPanel: React.FC<DecodedPanelProps> = ({
               <span className="rawsight-meta-value">{provider || 'Unknown provider'}</span>
             </div>
             <div className="rawsight-meta-row" style={{ borderBottom: 'none', paddingBottom: 0, marginBottom: 0 }}>
-              <span>Transaction status:</span>
+              <span>Batch status:</span>
               <span 
                 className="rawsight-meta-value" 
                 style={{ color: txStatus === 'decoding' ? '#fbbf24' : '#10b981' }}
               >
-                {txStatus === 'decoding' ? 'Analyzing...' : 'Ready'}
+                {txStatus === 'decoding' ? 'Analyzing Batch...' : 'Ready'}
               </span>
             </div>
           </div>
 
+          {/* Multiple Transactions Tab Selector */}
+          {batchSize > 1 && (
+            <div className="rawsight-tabs-row">
+              {Array.from({ length: batchSize }).map((_, idx) => {
+                const txState = transactions[idx];
+                const isItemDecoding = txState?.status === 'decoding';
+                const isActive = selectedTxIdx === idx;
+                
+                return (
+                  <button
+                    key={idx}
+                    className={`rawsight-tab-btn ${isActive ? 'active' : ''} ${isItemDecoding ? 'decoding' : ''}`}
+                    onClick={() => setSelectedTxIdx(idx)}
+                  >
+                    Tx {idx + 1} {isItemDecoding ? '⏳' : ''}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           {/* Decoding Progress Mode */}
-          {txStatus === 'decoding' && (
+          {currentTxStatus === 'decoding' && (
             <div className="rawsight-loading">
               <div className="rawsight-spinner"></div>
               <div>
-                <p className="rawsight-loading-title">Interpreting Instructions...</p>
+                <p className="rawsight-loading-title">
+                  Interpreting Transaction {batchSize > 1 ? selectedTxIdx + 1 : ''}...
+                </p>
                 <p className="rawsight-loading-subtitle">
                   Fetching IDL & parsing data payloads
                 </p>
@@ -132,11 +182,11 @@ export const DecodedPanel: React.FC<DecodedPanelProps> = ({
           )}
 
           {/* Decoded Output Mode */}
-          {txStatus === 'decoded' && (
+          {currentTxStatus === 'decoded' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               {decodedInstructions.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '24px 0', color: 'var(--text-secondary)' }}>
-                  No instructions found in transaction.
+                  No instructions found in this transaction.
                 </div>
               ) : (
                 decodedInstructions.map((ix, idx) => {

@@ -21,24 +21,64 @@ const extractProgramIds = (rawTxBase64: string): string[] => {
   }
 };
 
+export interface BatchTransactionItem {
+  rawTx: string;
+  programIds: string[];
+  decodedInstructions?: DecodedInstruction[];
+  status: 'decoding' | 'decoded';
+}
+
+export interface ActiveBatch {
+  batchId: string;
+  provider?: string;
+  batchSize: number;
+  transactions: {
+    [index: number]: BatchTransactionItem;
+  };
+}
+
 const OverlayApp: React.FC = () => {
-  const [txStatus, setTxStatus] = useState<'idle' | 'decoding' | 'decoded'>('idle');
-  const [provider, setProvider] = useState<string | undefined>(undefined);
-  const [programIds, setProgramIds] = useState<string[]>([]);
-  const [decodedInstructions, setDecodedInstructions] = useState<DecodedInstruction[]>([]);
+  const [activeBatch, setActiveBatch] = useState<ActiveBatch | null>(null);
 
   useEffect(() => {
     // 1. Listen for window messages (intercepted from dApp injection)
     const handleWindowMessage = (event: MessageEvent) => {
       if (event.source !== window) return;
       if (event.data?.type === 'SDI_TX_INTERCEPTED') {
-        const { rawTx, provider: txProvider } = event.data.payload || {};
-        if (rawTx) {
+        const { rawTx, provider: txProvider, batchId, batchIndex, batchSize } = event.data.payload || {};
+        if (rawTx && batchId) {
           const extractedIds = extractProgramIds(rawTx);
-          setProvider(txProvider);
-          setProgramIds(extractedIds);
-          setDecodedInstructions([]);
-          setTxStatus('decoding');
+
+          setActiveBatch(prev => {
+            // If there's no previous batch, or if it's a different batchId, initialize a new batch
+            if (!prev || prev.batchId !== batchId) {
+              return {
+                batchId,
+                provider: txProvider,
+                batchSize: batchSize || 1,
+                transactions: {
+                  [batchIndex || 0]: {
+                    rawTx,
+                    programIds: extractedIds,
+                    status: 'decoding'
+                  }
+                }
+              };
+            }
+            // Otherwise, append to the existing batch
+            return {
+              ...prev,
+              provider: txProvider || prev.provider,
+              transactions: {
+                ...prev.transactions,
+                [batchIndex || 0]: {
+                  rawTx,
+                  programIds: extractedIds,
+                  status: 'decoding'
+                }
+              }
+            };
+          });
         }
       }
     };
@@ -48,9 +88,28 @@ const OverlayApp: React.FC = () => {
     // 2. Listen for runtime messages (from background)
     const handleRuntimeMessage = (message: any) => {
       if (message?.type === 'TX_DECODED') {
-        const { decodedInstructions: instructions } = message.payload || {};
-        setDecodedInstructions(instructions || []);
-        setTxStatus('decoded');
+        const { decodedInstructions: instructions, batchId, batchIndex } = message.payload || {};
+        if (batchId) {
+          setActiveBatch(prev => {
+            // Ignore if message belongs to a different or older batch
+            if (!prev || prev.batchId !== batchId) return prev;
+
+            const txItem = prev.transactions[batchIndex || 0];
+            if (!txItem) return prev;
+
+            return {
+              ...prev,
+              transactions: {
+                ...prev.transactions,
+                [batchIndex || 0]: {
+                  ...txItem,
+                  decodedInstructions: instructions || [],
+                  status: 'decoded'
+                }
+              }
+            };
+          });
+        }
       }
     };
 
@@ -63,18 +122,12 @@ const OverlayApp: React.FC = () => {
   }, []);
 
   const handleClear = () => {
-    setTxStatus('idle');
-    setProvider(undefined);
-    setProgramIds([]);
-    setDecodedInstructions([]);
+    setActiveBatch(null);
   };
 
   return (
     <DecodedPanel
-      txStatus={txStatus}
-      provider={provider}
-      programIds={programIds}
-      decodedInstructions={decodedInstructions}
+      activeBatch={activeBatch}
       onClear={handleClear}
     />
   );

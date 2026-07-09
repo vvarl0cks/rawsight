@@ -27,6 +27,7 @@ export default defineUnlistedScript(() => {
     if (!provider || wrappedProviders.has(provider)) return;
 
     // Wrap signTransaction
+    // Wrap signTransaction
     if (typeof provider.signTransaction === 'function') {
       const originalSignTransaction = provider.signTransaction;
       provider.signTransaction = async function (transaction: any, ...args: any[]) {
@@ -41,11 +42,16 @@ export default defineUnlistedScript(() => {
             rawTx = uint8ArrayToBase64(serialized);
           }
 
+          const batchId = `single_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+
           window.postMessage({
             type: 'SDI_TX_INTERCEPTED',
             payload: {
               rawTx,
               provider: providerName,
+              batchId,
+              batchIndex: 0,
+              batchSize: 1,
             },
           }, '*');
         } catch (err) {
@@ -62,7 +68,11 @@ export default defineUnlistedScript(() => {
       provider.signAllTransactions = async function (transactions: any[], ...args: any[]) {
         console.log(`RawSight [${providerName}]: Intercepted signAllTransactions call`);
         try {
-          for (const transaction of transactions) {
+          const batchId = `batch_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+          const batchSize = transactions.length;
+
+          for (let i = 0; i < batchSize; i++) {
+            const transaction = transactions[i];
             let rawTx = '';
             if (typeof transaction.serialize === 'function') {
               const serialized = transaction.serialize({
@@ -77,6 +87,9 @@ export default defineUnlistedScript(() => {
               payload: {
                 rawTx,
                 provider: providerName,
+                batchId,
+                batchIndex: i,
+                batchSize,
               },
             }, '*');
           }

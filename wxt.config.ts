@@ -6,7 +6,7 @@ export default defineConfig({
   manifest: {
     name: 'RawSight',
     description: "See what you're actually signing. Local-first Solana instruction decoder for developers — zero data leaves your browser.",
-    version: '0.9.0',
+    version: '0.10.0',
     
     // Icon Configuration
     icons: {
