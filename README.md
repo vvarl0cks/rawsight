@@ -31,5 +31,8 @@ This command starts the development server, compiles all entrypoints, and monito
 
 ## Changelog
 
+### [0.2.0] - 2026-07-09
+- feat: intercept wallet signTransaction via injected script
+
 ### [0.1.0] - 2026-07-09
 - chore: scaffold RawSight WXT extension project

@@ -21,3 +21,13 @@ export interface DecodedTransaction {
   recentBlockhash: string;
   error?: string;
 }
+
+export interface InterceptedTransactionMessage {
+  type: 'TX_INTERCEPTED';
+  payload: {
+    rawTx: string;
+    url: string;
+    timestamp: number;
+    provider?: string;
+  };
+}
