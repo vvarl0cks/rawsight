@@ -1,5 +1,9 @@
-import raydiumAmmIdl from './idls/raydium_amm.json';
 import jupiterV6Idl from './idls/jupiter_v6.json';
+
+// TODO: Support newer/active swap programs in the future:
+// - Raydium CLMM (CAMMCzo5YL8w4VFFa78cHGyqnsadw12fnjK18yKF8mL1)
+// - Raydium CPMM (CPMD5w7sZ4FepNu7mgd65jh8436CsT12YSCH1mzoTiQ)
+// - Newer Jupiter routing versions (if any are introduced)
 
 export interface KnownProgram {
   name: string;
@@ -191,10 +195,6 @@ export const KNOWN_PROGRAMS: Record<string, KnownProgram> = {
         }
       ]
     }
-  },
-  '675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8': {
-    name: 'Raydium AMM',
-    idl: raydiumAmmIdl
   },
   'JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4': {
     name: 'Jupiter Aggregator v6',

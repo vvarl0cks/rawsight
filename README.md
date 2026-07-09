@@ -68,6 +68,27 @@ To compile and load the production-ready extension manually:
 5. Click **Load unpacked** in the top-left corner.
 6. Select the `.output/chrome-mv3` directory. RawSight is now ready to use!
 
+## Manual Verification & Testing Checklist
+To verify that instruction decoding is operating correctly (and ensure no regressions are introduced), follow these manual steps:
+
+1. **SPL Token / System Transfers**:
+   - Navigate to a Solana wallet or dApp.
+   - Initiate a simple Transfer transaction (send SOL or spl-token to another address).
+   - Before signing, expand the RawSight floating overlay in the bottom right.
+   - Verify that the instruction appears as `Transfer` (under System Program or SPL Token Program) and shows the exact amount and account names correctly.
+
+2. **Jupiter Aggregator v6 Swap**:
+   - Navigate to [Jupiter](https://jup.ag) and select a swap pair.
+   - Initiate a swap (e.g., SOL to USDC).
+   - Expand the RawSight overlay panel.
+   - Verify that the transaction decodes successfully showing the program name `Jupiter Aggregator v6` and instruction name `route` or `sharedAccountsRoute` (rather than "Unknown Instruction" or raw hex).
+
+3. **Raydium AMM Swap**:
+   - Navigate to [Raydium Swap](https://raydium.io/swap/).
+   - Set up a swap transaction.
+   - Expand the RawSight overlay panel.
+   - Verify that the instruction is identified as `swapBaseIn` or `swapBaseOut` (program name: `Raydium AMM`) and details the `amountIn`/`minimumAmountOut` correctly with full mapped account names.
+
 ## Roadmap
 - [ ] Support SPL Token-2022 instructions
 - [ ] Add simulation details (pre-run balance diff and state mutation summaries)
@@ -75,6 +96,11 @@ To compile and load the production-ready extension manually:
 - [ ] Add transaction decode history log (fully local and searchable)
 
 ## Changelog
+
+### [0.7.0] - 2026-07-09
+- feat: implement manual byte-level native parser for Raydium AMM v4 (swapBaseIn and swapBaseOut)
+- feat: register official Jupiter Aggregator v6 swap layouts in the static IDL registry
+- docs: add manual verification and testing checklist to README.md
 
 ### [0.6.0] - 2026-07-09
 - feat: add native program parsers for ComputeBudget and System Program (bypassing IDL resolution for common instructions)

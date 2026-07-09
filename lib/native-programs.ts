@@ -3,6 +3,7 @@ import { DecodedInstruction, DecodedAccount } from './types';
 
 export const COMPUTE_BUDGET_PROGRAM_ID = 'ComputeBudget111111111111111111111111111111';
 export const SYSTEM_PROGRAM_ID = '11111111111111111111111111111111';
+export const RAYDIUM_AMM_PROGRAM_ID = '675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8';
 
 const readU32LE = (bytes: Uint8Array, offset: number): number => {
   if (offset + 4 > bytes.length) return 0;
@@ -15,7 +16,9 @@ const readU64LE = (bytes: Uint8Array, offset: number): bigint => {
 };
 
 export function isNativeProgram(programId: string): boolean {
-  return programId === COMPUTE_BUDGET_PROGRAM_ID || programId === SYSTEM_PROGRAM_ID;
+  return programId === COMPUTE_BUDGET_PROGRAM_ID || 
+         programId === SYSTEM_PROGRAM_ID || 
+         programId === RAYDIUM_AMM_PROGRAM_ID;
 }
 
 function parseComputeBudget(
@@ -139,6 +142,80 @@ function parseSystemProgram(
   };
 }
 
+function parseRaydiumAmm(
+  instructionData: Uint8Array,
+  accounts: DecodedAccount[]
+): DecodedInstruction {
+  if (instructionData.length === 0) {
+    return {
+      programId: RAYDIUM_AMM_PROGRAM_ID,
+      programName: 'Raydium AMM',
+      instructionName: 'Unknown Raydium AMM Instruction',
+      args: {},
+      accounts,
+    };
+  }
+
+  const ixType = instructionData[0];
+  let instructionName = `Unknown Raydium AMM Instruction (${ixType})`;
+  const args: Record<string, any> = {};
+  const mappedAccounts = [...accounts];
+
+  const accountNames = [
+    'tokenProgram',
+    'amm',
+    'ammAuthority',
+    'ammOpenOrders',
+    'ammTargetOrders',
+    'poolCoinTokenAccount',
+    'poolPcTokenAccount',
+    'serumMarketProgram',
+    'serumMarket',
+    'serumBids',
+    'serumAsks',
+    'serumEventQueue',
+    'serumCoinVault',
+    'serumPcVault',
+    'serumVaultSigner',
+    'userSourceTokenAccount',
+    'userDestinationTokenAccount',
+    'userSourceOwner',
+  ];
+
+  // Map names to accounts sequentially
+  for (let i = 0; i < mappedAccounts.length; i++) {
+    if (accountNames[i]) {
+      mappedAccounts[i] = { ...mappedAccounts[i], name: accountNames[i] };
+    }
+  }
+
+  try {
+    if (ixType === 9) {
+      instructionName = 'swapBaseIn';
+      if (instructionData.length >= 17) {
+        args.amountIn = readU64LE(instructionData, 1).toString();
+        args.minimumAmountOut = readU64LE(instructionData, 9).toString();
+      }
+    } else if (ixType === 11) {
+      instructionName = 'swapBaseOut';
+      if (instructionData.length >= 17) {
+        args.maxAmountIn = readU64LE(instructionData, 1).toString();
+        args.amountOut = readU64LE(instructionData, 9).toString();
+      }
+    }
+  } catch (err) {
+    console.error('RawSight [Native Program]: Error parsing Raydium AMM instruction:', err);
+  }
+
+  return {
+    programId: RAYDIUM_AMM_PROGRAM_ID,
+    programName: 'Raydium AMM',
+    instructionName,
+    args,
+    accounts: mappedAccounts,
+  };
+}
+
 export function decodeNativeInstruction(
   programId: string,
   instructionData: Uint8Array,
@@ -149,6 +226,9 @@ export function decodeNativeInstruction(
   }
   if (programId === SYSTEM_PROGRAM_ID) {
     return parseSystemProgram(instructionData, accounts);
+  }
+  if (programId === RAYDIUM_AMM_PROGRAM_ID) {
+    return parseRaydiumAmm(instructionData, accounts);
   }
   throw new Error(`Not a native program: ${programId}`);
 }

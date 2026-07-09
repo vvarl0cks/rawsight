@@ -59,7 +59,18 @@ export default defineBackground(() => {
             const isNative = isNativeProgram(programId);
             const idl = isNative ? null : await resolveIdl(programId, activeConnection);
             const known = getKnownProgram(programId);
-            const programName = isNative ? (programId === '11111111111111111111111111111111' ? 'System Program' : 'Compute Budget Program') : (known?.name || undefined);
+            let programName: string | undefined = undefined;
+            if (isNative) {
+              if (programId === '11111111111111111111111111111111') {
+                programName = 'System Program';
+              } else if (programId === 'ComputeBudget111111111111111111111111111111') {
+                programName = 'Compute Budget Program';
+              } else if (programId === '675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8') {
+                programName = 'Raydium AMM';
+              }
+            } else {
+              programName = known?.name || undefined;
+            }
 
             // Decode the instruction
             const decodedIx = await decodeInstruction(

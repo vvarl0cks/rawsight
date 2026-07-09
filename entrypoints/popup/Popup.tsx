@@ -3,15 +3,15 @@ import { PublicKey } from '@solana/web3.js';
 
 export default function Popup() {
   const [activeTab, setActiveTab] = useState<'decoder' | 'settings'>('decoder');
-  
+
   // Site toggle state
   const [currentDomain, setCurrentDomain] = useState<string>('');
   const [isSiteEnabled, setIsSiteEnabled] = useState<boolean>(true);
-  
+
   // Custom RPC state
   const [rpcUrlInput, setRpcUrlInput] = useState<string>('');
   const [rpcSaveStatus, setRpcSaveStatus] = useState<string>('');
-  
+
   // Custom IDL state
   const [programIdInput, setProgramIdInput] = useState<string>('');
   const [idlJsonInput, setIdlJsonInput] = useState<string>('');
@@ -28,7 +28,7 @@ export default function Popup() {
             const url = new URL(urlStr);
             const domain = url.hostname;
             setCurrentDomain(domain);
-            
+
             // Fetch disabled list to determine if current domain is enabled
             storage.getItem<string[]>('sync:disabledSites').then((disabledList) => {
               const list = disabledList || [];
@@ -73,10 +73,10 @@ export default function Popup() {
   // Toggle active status for current domain
   const handleToggleSite = async () => {
     if (!currentDomain) return;
-    
+
     const disabledList = (await storage.getItem<string[]>('sync:disabledSites')) || [];
     let newList: string[];
-    
+
     if (isSiteEnabled) {
       // Disable the site: add to disabledSites
       if (!disabledList.includes(currentDomain)) {
@@ -90,9 +90,9 @@ export default function Popup() {
       newList = disabledList.filter((d) => d !== currentDomain);
       setIsSiteEnabled(true);
     }
-    
+
     await storage.setItem('sync:disabledSites', newList);
-    
+
     // Reload active tab to apply changes immediately
     if (typeof browser !== 'undefined' && browser.tabs) {
       browser.tabs.query({ active: true, currentWindow: true }).then((tabs) => {
@@ -162,7 +162,7 @@ export default function Popup() {
         idl: idlObj,
         timestamp: 9999999999999, // far-future (year 2286) to bypass TTL
       };
-      
+
       if (typeof browser !== 'undefined' && browser.storage) {
         await browser.storage.local.set({ [key]: entry });
         setIdlUploadStatus({ type: 'success', message: 'Custom IDL saved to local cache!' });
@@ -179,7 +179,7 @@ export default function Popup() {
   return (
     <div style={styles.container}>
       <style>{globalStyles}</style>
-      
+
       {/* Header */}
       <header style={styles.header}>
         <div style={styles.logoContainer}>
@@ -194,14 +194,14 @@ export default function Popup() {
 
       {/* Tabs */}
       <div style={styles.tabs}>
-        <button 
-          style={{...styles.tab, ...(activeTab === 'decoder' ? styles.activeTab : {})}} 
+        <button
+          style={{ ...styles.tab, ...(activeTab === 'decoder' ? styles.activeTab : {}) }}
           onClick={() => setActiveTab('decoder')}
         >
           Decoder
         </button>
-        <button 
-          style={{...styles.tab, ...(activeTab === 'settings' ? styles.activeTab : {})}} 
+        <button
+          style={{ ...styles.tab, ...(activeTab === 'settings' ? styles.activeTab : {}) }}
           onClick={() => setActiveTab('settings')}
         >
           Settings
@@ -217,7 +217,7 @@ export default function Popup() {
               <span style={styles.cardTitle}>Listening for Transactions...</span>
             </div>
             <p style={styles.cardDesc}>
-              RawSight is running in the background and monitoring transaction signing requests locally. 
+              RawSight is running in the background and monitoring transaction signing requests locally.
               Trigger any swap, mint, or transfer from a dApp page to analyze raw instruction payloads.
             </p>
             <div style={styles.featureList}>
@@ -239,7 +239,7 @@ export default function Popup() {
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            
+
             {/* Site Enable/Disable Toggle */}
             {currentDomain && (
               <div style={styles.card}>
@@ -252,10 +252,10 @@ export default function Popup() {
                     </span>
                   </div>
                   <label className="rawsight-switch">
-                    <input 
-                      type="checkbox" 
-                      checked={isSiteEnabled} 
-                      onChange={handleToggleSite} 
+                    <input
+                      type="checkbox"
+                      checked={isSiteEnabled}
+                      onChange={handleToggleSite}
                     />
                     <span className="rawsight-slider"></span>
                   </label>
@@ -269,18 +269,18 @@ export default function Popup() {
               <div style={styles.settingGroup}>
                 <label style={styles.label}>Custom RPC URL</label>
                 <div style={{ display: 'flex', gap: '8px' }}>
-                  <input 
-                    type="text" 
-                    value={rpcUrlInput} 
+                  <input
+                    type="text"
+                    value={rpcUrlInput}
                     onChange={(e) => setRpcUrlInput(e.target.value)}
-                    placeholder="https://api.mainnet-beta.solana.com" 
-                    style={{ ...styles.input, flex: 1 }} 
+                    placeholder="https://api.mainnet-beta.solana.com"
+                    style={{ ...styles.input, flex: 1 }}
                   />
                   <button style={styles.saveBtn} onClick={handleSaveRpc}>Save</button>
                 </div>
                 {rpcSaveStatus && (
                   <p style={{
-                    fontSize: '11px', 
+                    fontSize: '11px',
                     color: rpcSaveStatus.includes('Error') ? '#ef4444' : '#10b981',
                     marginTop: '2px'
                   }}>
@@ -296,15 +296,15 @@ export default function Popup() {
               <p style={{ fontSize: '11px', color: '#94a3b8', lineHeight: '1.4' }}>
                 Cache custom Anchor IDL JSON objects for unverified, local, or custom programs to support decoding.
               </p>
-              
+
               <div style={styles.settingGroup}>
                 <label style={styles.label}>Program ID Address</label>
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   value={programIdInput}
                   onChange={(e) => setProgramIdInput(e.target.value)}
                   placeholder="e.g. Orca, Raydium or your custom contract address"
-                  style={styles.input} 
+                  style={styles.input}
                 />
               </div>
 
@@ -313,15 +313,15 @@ export default function Popup() {
                   <label style={styles.label}>IDL JSON Schema</label>
                   <label style={styles.fileLabel}>
                     Import File
-                    <input 
-                      type="file" 
-                      accept=".json" 
-                      onChange={handleFileChange} 
-                      style={{ display: 'none' }} 
+                    <input
+                      type="file"
+                      accept=".json"
+                      onChange={handleFileChange}
+                      style={{ display: 'none' }}
                     />
                   </label>
                 </div>
-                <textarea 
+                <textarea
                   value={idlJsonInput}
                   onChange={(e) => setIdlJsonInput(e.target.value)}
                   placeholder='Paste Anchor IDL JSON object here...'
@@ -355,7 +355,7 @@ export default function Popup() {
       {/* Footer */}
       <footer style={styles.footer}>
         <span>RawSight Local-First Security</span>
-        <a href="https://github.com/vvarl0cks/rawsight" target="_blank" rel="noreferrer" style={styles.link}>
+        <a href="https://github.com/vvarl0cks" target="_blank" rel="noreferrer" style={styles.link}>
           GitHub
         </a>
       </footer>
