@@ -10,7 +10,7 @@ export interface DecodedInstruction {
   programId: string;
   programName?: string;
   instructionName: string;
-  data: Record<string, any>;
+  args: Record<string, any>;
   accounts: DecodedAccount[];
 }
 
@@ -29,5 +29,14 @@ export interface InterceptedTransactionMessage {
     url: string;
     timestamp: number;
     provider?: string;
+  };
+}
+
+export interface DecodedTransactionMessage {
+  type: 'TX_DECODED';
+  payload: {
+    decodedInstructions: DecodedInstruction[];
+    url: string;
+    timestamp: number;
   };
 }

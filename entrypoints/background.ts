@@ -1,23 +1,88 @@
+import { Connection, VersionedTransaction } from '@solana/web3.js';
 import { InterceptedTransactionMessage } from '~/lib/types';
+import { resolveIdl } from '~/lib/idl-resolver';
+import { decodeInstruction } from '~/lib/decoder';
+import { getKnownProgram } from '~/lib/known-programs';
+
+const rpcUrl = import.meta.env.VITE_SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com';
+const connection = new Connection(rpcUrl, 'confirmed');
 
 export default defineBackground(() => {
   console.log('RawSight: Background service worker initialized');
+  console.log(`RawSight [Background]: Using Solana RPC: ${rpcUrl}`);
 
   browser.runtime.onMessage.addListener((message: any, sender) => {
     if (message?.type === 'TX_INTERCEPTED') {
       const typedMsg = message as InterceptedTransactionMessage;
       const { rawTx, url, timestamp, provider } = typedMsg.payload || {};
+      const tabId = sender.tab?.id;
 
-      console.log('RawSight [Background]: Intercepted transaction!', {
-        provider,
-        url,
-        timestamp: new Date(timestamp).toISOString(),
-        rawTxSnippet: rawTx ? `${rawTx.substring(0, 30)}...` : 'N/A',
-        rawTxLength: rawTx ? rawTx.length : 0,
-        tabUrl: sender.tab?.url,
-      });
+      if (!rawTx || !tabId) {
+        console.warn('RawSight [Background]: Missing rawTx or sender tab ID');
+        return;
+      }
 
-      // Future transaction decoding pipelines will ingest this rawTx base64 payload here.
+      // Execute decoding asynchronously in an IIFE to not block message listeners
+      (async () => {
+        try {
+          console.log(`RawSight [Background]: Processing transaction from ${provider || 'unknown'} (tab: ${tabId})`);
+
+          // 1. Deserialize transaction
+          const buffer = Uint8Array.from(atob(rawTx), c => c.charCodeAt(0));
+          const tx = VersionedTransaction.deserialize(buffer);
+
+          const accountKeys = tx.message.staticAccountKeys;
+          const compiledIxs = tx.message.compiledInstructions;
+          const decodedIxs = [];
+
+          // 2. Decode each compiled instruction
+          for (const compiledIx of compiledIxs) {
+            const programId = accountKeys[compiledIx.programIdIndex].toBase58();
+
+            const accounts = compiledIx.accountKeyIndexes.map(idx => {
+              const pubkey = accountKeys[idx].toBase58();
+              return {
+                pubkey,
+                isSigner: tx.message.isAccountSigner(idx),
+                isWritable: tx.message.isAccountWritable(idx),
+              };
+            });
+
+            // Resolve IDL and optional Program Name
+            const idl = await resolveIdl(programId, connection);
+            const known = getKnownProgram(programId);
+            const programName = known?.name || undefined;
+
+            // Decode the instruction
+            const decodedIx = await decodeInstruction(
+              programId,
+              compiledIx.data,
+              accounts,
+              idl,
+              programName
+            );
+
+            decodedIxs.push(decodedIx);
+          }
+
+          console.log('RawSight [Background]: Decoded instructions:', decodedIxs);
+
+          // 3. Send decoded transaction payload back to the originating tab
+          chrome.tabs.sendMessage(tabId, {
+            type: 'TX_DECODED',
+            payload: {
+              decodedInstructions: decodedIxs,
+              url,
+              timestamp,
+            },
+          }).catch(err => {
+            console.warn('RawSight [Background]: Failed to send TX_DECODED to content script:', err);
+          });
+
+        } catch (err) {
+          console.error('RawSight [Background]: Error decoding transaction:', err);
+        }
+      })();
     }
   });
 });
