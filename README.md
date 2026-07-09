@@ -100,6 +100,10 @@ To verify that instruction decoding is operating correctly (and ensure no regres
 
 ## Changelog
 
+### [0.12.0] - 2026-07-09
+- feat: add parallel/independent IDL resolution with timeout and streaming updates
+- feat: add detailed friendly names, descriptions, and emojis for interacted programs
+
 ### [0.11.0] - 2026-07-09
 - fix: correct Jupiter Aggregator v6 program ID typo and add Raydium AMM Router program addresses to known registry
 

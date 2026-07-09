@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { DecodedInstruction } from '../lib/types';
+import { getProgramDescription } from '../lib/program-descriptions';
 
 export interface BatchTransactionItem {
   rawTx: string;
   programIds: string[];
-  decodedInstructions?: DecodedInstruction[];
+  decodedInstructions?: (DecodedInstruction | null)[];
   status: 'decoding' | 'decoded';
 }
 
@@ -95,7 +96,7 @@ export const DecodedPanel: React.FC<DecodedPanelProps> = ({
   }
 
   const programIds = selectedTxItem ? selectedTxItem.programIds : [];
-  const decodedInstructions = selectedTxItem?.decodedInstructions || [];
+  const decodedInstructions = (selectedTxItem?.decodedInstructions || []).filter((ix): ix is DecodedInstruction => ix !== null);
   const currentTxStatus = selectedTxItem ? selectedTxItem.status : 'decoding';
 
   return (
@@ -135,6 +136,32 @@ export const DecodedPanel: React.FC<DecodedPanelProps> = ({
             </div>
           </div>
 
+          {/* Interacted Programs List (Instant & Persistent) */}
+          {programIds.length > 0 && (
+            <div className="rawsight-card" style={{ gap: '10px' }}>
+              <p className="rawsight-section-title" style={{ textAlign: 'left' }}>Interacted Programs</p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', textAlign: 'left' }}>
+                {programIds.map((pid, idx) => {
+                  const desc = getProgramDescription(pid);
+                  return (
+                    <div key={idx} style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', borderBottom: idx < programIds.length - 1 ? '1px solid rgba(255,255,255,0.04)' : 'none', paddingBottom: idx < programIds.length - 1 ? '8px' : 0 }}>
+                      <span style={{ fontSize: '18px', marginTop: '2px' }}>{desc.emoji}</span>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0, flex: 1 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '4px' }}>
+                          <span style={{ fontSize: '12px', fontWeight: 'bold', color: 'var(--text-primary)' }}>{desc.name}</span>
+                        </div>
+                        <span style={{ fontSize: '11px', color: 'var(--text-secondary)', lineHeight: '1.4' }}>{desc.description}</span>
+                        <span style={{ fontFamily: 'monospace', fontSize: '9px', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', cursor: 'pointer' }} title="Click to copy program ID" onClick={() => {
+                          navigator.clipboard.writeText(pid);
+                        }}>{pid}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {/* Multiple Transactions Tab Selector */}
           {batchSize > 1 && (
             <div className="rawsight-tabs-row">
@@ -167,16 +194,6 @@ export const DecodedPanel: React.FC<DecodedPanelProps> = ({
                 <p className="rawsight-loading-subtitle">
                   Fetching IDL & parsing data payloads
                 </p>
-              </div>
-              <div style={{ width: '100%', marginTop: '12px' }}>
-                <p className="rawsight-section-title" style={{ textAlign: 'left' }}>Interacted Programs</p>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', textAlign: 'left' }}>
-                  {programIds.map((pid, idx) => (
-                    <div key={idx} style={{ fontFamily: 'monospace', fontSize: '11px', background: 'rgba(255,255,255,0.03)', padding: '6px', borderRadius: '4px', wordBreak: 'break-all' }}>
-                      {pid}
-                    </div>
-                  ))}
-                </div>
               </div>
             </div>
           )}

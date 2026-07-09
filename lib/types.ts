@@ -47,3 +47,13 @@ export interface DecodedTransactionMessage {
     batchSize?: number;
   };
 }
+
+export interface DecodedInstructionMessage {
+  type: 'IX_DECODED';
+  payload: {
+    batchId: string;
+    batchIndex: number;
+    instructionIndex: number;
+    decodedInstruction: DecodedInstruction;
+  };
+}

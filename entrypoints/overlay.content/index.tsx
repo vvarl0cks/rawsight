@@ -21,10 +21,21 @@ const extractProgramIds = (rawTxBase64: string): string[] => {
   }
 };
 
+const extractCompiledIxCount = (rawTxBase64: string): number => {
+  try {
+    const buffer = Uint8Array.from(atob(rawTxBase64), c => c.charCodeAt(0));
+    const tx = VersionedTransaction.deserialize(buffer);
+    return tx.message.compiledInstructions.length;
+  } catch (err) {
+    console.error('RawSight [Overlay]: Failed to extract instruction count from raw tx', err);
+    return 0;
+  }
+};
+
 export interface BatchTransactionItem {
   rawTx: string;
   programIds: string[];
-  decodedInstructions?: DecodedInstruction[];
+  decodedInstructions?: (DecodedInstruction | null)[];
   status: 'decoding' | 'decoded';
 }
 
@@ -48,6 +59,7 @@ const OverlayApp: React.FC = () => {
         const { rawTx, provider: txProvider, batchId, batchIndex, batchSize } = event.data.payload || {};
         if (rawTx && batchId) {
           const extractedIds = extractProgramIds(rawTx);
+          const ixCount = extractCompiledIxCount(rawTx);
 
           setActiveBatch(prev => {
             // If there's no previous batch, or if it's a different batchId, initialize a new batch
@@ -60,6 +72,7 @@ const OverlayApp: React.FC = () => {
                   [batchIndex || 0]: {
                     rawTx,
                     programIds: extractedIds,
+                    decodedInstructions: Array(ixCount).fill(null),
                     status: 'decoding'
                   }
                 }
@@ -74,6 +87,7 @@ const OverlayApp: React.FC = () => {
                 [batchIndex || 0]: {
                   rawTx,
                   programIds: extractedIds,
+                  decodedInstructions: Array(ixCount).fill(null),
                   status: 'decoding'
                 }
               }
@@ -87,8 +101,8 @@ const OverlayApp: React.FC = () => {
 
     // 2. Listen for runtime messages (from background)
     const handleRuntimeMessage = (message: any) => {
-      if (message?.type === 'TX_DECODED') {
-        const { decodedInstructions: instructions, batchId, batchIndex } = message.payload || {};
+      if (message?.type === 'IX_DECODED') {
+        const { decodedInstruction, batchId, batchIndex, instructionIndex } = message.payload || {};
         if (batchId) {
           setActiveBatch(prev => {
             // Ignore if message belongs to a different or older batch
@@ -97,14 +111,20 @@ const OverlayApp: React.FC = () => {
             const txItem = prev.transactions[batchIndex || 0];
             if (!txItem) return prev;
 
+            const updatedDecoded = [...(txItem.decodedInstructions || [])];
+            updatedDecoded[instructionIndex] = decodedInstruction;
+
+            // Check if all instructions for this transaction are resolved
+            const isFinished = updatedDecoded.every(ix => ix !== null);
+
             return {
               ...prev,
               transactions: {
                 ...prev.transactions,
                 [batchIndex || 0]: {
                   ...txItem,
-                  decodedInstructions: instructions || [],
-                  status: 'decoded'
+                  decodedInstructions: updatedDecoded,
+                  status: isFinished ? 'decoded' : 'decoding'
                 }
               }
             };

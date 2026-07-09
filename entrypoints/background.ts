@@ -40,10 +40,8 @@ export default defineBackground(() => {
 
           const accountKeys = tx.message.staticAccountKeys;
           const compiledIxs = tx.message.compiledInstructions;
-          const decodedIxs = [];
-
-          // 2. Decode each compiled instruction
-          for (const compiledIx of compiledIxs) {
+          // 2. Decode each compiled instruction in parallel
+          const decodingPromises = compiledIxs.map(async (compiledIx, ixIdx) => {
             const programId = accountKeys[compiledIx.programIdIndex].toBase58();
 
             const accounts = compiledIx.accountKeyIndexes.map(idx => {
@@ -99,25 +97,24 @@ export default defineBackground(() => {
               decodedIx.errorType = idlErrorType;
             }
 
-            decodedIxs.push(decodedIx);
-          }
+            // Stream individual instruction decoded payload back to tab immediately
+            browser.tabs.sendMessage(tabId, {
+              type: 'IX_DECODED',
+              payload: {
+                batchId: typedMsg.payload.batchId,
+                batchIndex: typedMsg.payload.batchIndex,
+                instructionIndex: ixIdx,
+                decodedInstruction: decodedIx,
+              },
+            }).catch((err: any) => {
+              console.warn('RawSight [Background]: Failed to send IX_DECODED to content script:', err);
+            });
 
-          console.log('RawSight [Background]: Decoded instructions:', decodedIxs);
-
-          // 3. Send decoded transaction payload back to the originating tab
-          browser.tabs.sendMessage(tabId, {
-            type: 'TX_DECODED',
-            payload: {
-              decodedInstructions: decodedIxs,
-              url,
-              timestamp,
-              batchId: typedMsg.payload.batchId,
-              batchIndex: typedMsg.payload.batchIndex,
-              batchSize: typedMsg.payload.batchSize,
-            },
-          }).catch((err: any) => {
-            console.warn('RawSight [Background]: Failed to send TX_DECODED to content script:', err);
+            return decodedIx;
           });
+
+          // Wait for all instruction decodings to finish/settle
+          await Promise.allSettled(decodingPromises);
 
         } catch (err) {
           console.error('RawSight [Background]: Error decoding transaction:', err);
