@@ -90,12 +90,19 @@ To verify that instruction decoding is operating correctly (and ensure no regres
    - Verify that the instruction is identified as `swapBaseIn` or `swapBaseOut` (program name: `Raydium AMM`) and details the `amountIn`/`minimumAmountOut` correctly with full mapped account names.
 
 ## Roadmap
+- [ ] Native program coverage expansion (e.g. Stake Program, System Program full features)
+- [ ] IDL registry expansion (Jupiter newer versions, Orca whirlpools)
+- [ ] Community IDL sharing & centralized local repository query pipeline
 - [ ] Support SPL Token-2022 instructions
 - [ ] Add simulation details (pre-run balance diff and state mutation summaries)
 - [ ] Implement local IDL file sync watcher for smart contract developers
 - [ ] Add transaction decode history log (fully local and searchable)
 
 ## Changelog
+
+### [0.8.0] - 2026-07-09
+- feat: finalize Settings popup (custom RPC overrides in chrome.storage.sync, site permission toggles, manual IDL file/JSON cache uploads)
+- chore: compile branding icon sets (16/32/48/128px) and bundle manifest validations for Chrome Web Store submission
 
 ### [0.7.0] - 2026-07-09
 - feat: implement manual byte-level native parser for Raydium AMM v4 (swapBaseIn and swapBaseOut)

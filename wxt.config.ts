@@ -5,8 +5,8 @@ export default defineConfig({
   modules: ['@wxt-dev/module-react'],
   manifest: {
     name: 'RawSight',
-    description: 'RawSight is a local-first, zero-knowledge Solana instruction decoder. Protect your assets by seeing exactly what arguments, accounts, and programs you are interacting with before signing transactions.',
-    version: '0.5.0',
+    description: "See what you're actually signing. Local-first Solana instruction decoder for developers — zero data leaves your browser.",
+    version: '0.7.0',
     
     // Icon Configuration
     icons: {
@@ -21,8 +21,7 @@ export default defineConfig({
     //    and offline caching of fetched program IDL schemas to speed up subsequent decoding processes.
     permissions: ['storage'],
     
-    // 2. "host_permissions" -> "<all_urls>" - Necessary to execute the transaction interceptor content script
-    //    across Web3 dApps where users interact with Solana wallet providers (e.g. Phantom, Solflare).
+    // Required to inject content script into any Solana dApp page to intercept wallet signing requests locally; no data is transmitted externally
     host_permissions: ['<all_urls>'],
     
     // 3. "web_accessible_resources" -> "injected.js" - Essential to inject the provider interceptor script

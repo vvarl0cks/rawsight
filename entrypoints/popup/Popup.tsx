@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { PublicKey } from '@solana/web3.js';
+import { setManualCachedIdl } from '~/lib/idl-cache';
 
 export default function Popup() {
   const [activeTab, setActiveTab] = useState<'decoder' | 'settings'>('decoder');
@@ -157,20 +158,10 @@ export default function Popup() {
 
     // 3. Save to manual IDL cache (using local storage with far-future TTL)
     try {
-      const key = `idl_${pid}`;
-      const entry = {
-        idl: idlObj,
-        timestamp: 9999999999999, // far-future (year 2286) to bypass TTL
-      };
-
-      if (typeof browser !== 'undefined' && browser.storage) {
-        await browser.storage.local.set({ [key]: entry });
-        setIdlUploadStatus({ type: 'success', message: 'Custom IDL saved to local cache!' });
-        setProgramIdInput('');
-        setIdlJsonInput('');
-      } else {
-        throw new Error('Extension storage API unavailable');
-      }
+      await setManualCachedIdl(pid, idlObj);
+      setIdlUploadStatus({ type: 'success', message: 'Custom IDL saved to local cache!' });
+      setProgramIdInput('');
+      setIdlJsonInput('');
     } catch (err: any) {
       setIdlUploadStatus({ type: 'error', message: `Failed to save IDL: ${err.message || err}` });
     }
