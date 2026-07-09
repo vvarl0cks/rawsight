@@ -71,6 +71,9 @@ To compile and load the production-ready extension manually:
 
 ## Changelog
 
+### [0.6.0] - 2026-07-09
+- feat: add native program parsers for ComputeBudget and System Program (bypassing IDL resolution for common instructions)
+
 ### [0.5.0] - 2026-07-09
 - feat: add settings popup (custom RPC overrides, custom IDL file/JSON cache uploads, site permission toggles)
 - feat: expand known program registry with Raydium AMM v4 and Jupiter Aggregator v6 swap layouts

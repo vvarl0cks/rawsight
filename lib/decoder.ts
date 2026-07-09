@@ -1,5 +1,6 @@
 import { PublicKey } from '@solana/web3.js';
 import { DecodedAccount, DecodedInstruction } from './types';
+import { isNativeProgram, decodeNativeInstruction } from './native-programs';
 
 // Dynamic Borsh Deserialization Reader
 class BorshReader {
@@ -208,6 +209,10 @@ export async function decodeInstruction(
   idl: any,
   programName?: string
 ): Promise<DecodedInstruction> {
+  if (isNativeProgram(programId)) {
+    return decodeNativeInstruction(programId, instructionData, accounts);
+  }
+
   try {
     if (!idl || !idl.instructions) {
       return fallbackDecode(programId, instructionData, accounts, programName);

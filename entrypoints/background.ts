@@ -4,6 +4,7 @@ import { InterceptedTransactionMessage } from '~/lib/types';
 import { resolveIdl } from '~/lib/idl-resolver';
 import { decodeInstruction } from '~/lib/decoder';
 import { getKnownProgram } from '~/lib/known-programs';
+import { isNativeProgram } from '~/lib/native-programs';
 
 const rpcUrl = import.meta.env.VITE_SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com';
 const connection = new Connection(rpcUrl, 'confirmed');
@@ -55,9 +56,10 @@ export default defineBackground(() => {
             });
 
             // Resolve IDL and optional Program Name
-            const idl = await resolveIdl(programId, activeConnection);
+            const isNative = isNativeProgram(programId);
+            const idl = isNative ? null : await resolveIdl(programId, activeConnection);
             const known = getKnownProgram(programId);
-            const programName = known?.name || undefined;
+            const programName = isNative ? (programId === '11111111111111111111111111111111' ? 'System Program' : 'Compute Budget Program') : (known?.name || undefined);
 
             // Decode the instruction
             const decodedIx = await decodeInstruction(
