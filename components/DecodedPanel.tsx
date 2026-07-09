@@ -149,7 +149,19 @@ export const DecodedPanel: React.FC<DecodedPanelProps> = ({
                       <div className="rawsight-program-info">
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                           <span className="rawsight-program-label">Program</span>
-                          {isFallback && <span className="rawsight-badge-tag" style={{ background: 'rgba(245,158,11,0.1)', color: '#fbbf24', border: '1px solid rgba(245,158,11,0.25)', fontSize: '8px' }}>No IDL Found</span>}
+                          {isFallback && (
+                            <span 
+                              className="rawsight-badge-tag" 
+                              style={{ 
+                                background: ix.errorType === 'rpc_error' ? 'rgba(239,68,68,0.1)' : 'rgba(245,158,11,0.1)', 
+                                color: ix.errorType === 'rpc_error' ? '#f87171' : '#fbbf24', 
+                                border: `1px solid ${ix.errorType === 'rpc_error' ? 'rgba(239,68,68,0.25)' : 'rgba(245,158,11,0.25)'}`, 
+                                fontSize: '8px' 
+                              }}
+                            >
+                              {ix.errorType === 'rpc_error' ? 'RPC Error' : 'No IDL Found'}
+                            </span>
+                          )}
                         </div>
                         <span className="rawsight-program-name">{ix.programName || 'Unknown Program'}</span>
                         <span className="rawsight-program-address">{ix.programId}</span>
@@ -165,8 +177,17 @@ export const DecodedPanel: React.FC<DecodedPanelProps> = ({
 
                       {/* Fallback Notice for missing IDLs */}
                       {isFallback && (
-                        <div className="rawsight-fallback-banner">
-                          IDL was not found for this program. Standard decoding is unavailable. Showing raw transaction hex below.
+                        <div 
+                          className="rawsight-fallback-banner"
+                          style={ix.errorType === 'rpc_error' ? { 
+                            borderColor: 'rgba(239,68,68,0.25)', 
+                            color: '#f87171', 
+                            backgroundColor: 'rgba(239,68,68,0.05)' 
+                          } : {}}
+                        >
+                          {ix.errorType === 'rpc_error'
+                            ? 'RPC connection issue — check your RPC endpoint in Settings. Standard decoding is unavailable. Showing raw transaction hex below.'
+                            : 'IDL was not found for this program. Standard decoding is unavailable. Showing raw transaction hex below.'}
                         </div>
                       )}
 

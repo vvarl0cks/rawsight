@@ -57,7 +57,21 @@ export default defineBackground(() => {
 
             // Resolve IDL and optional Program Name
             const isNative = isNativeProgram(programId);
-            const idl = isNative ? null : await resolveIdl(programId, activeConnection);
+            let idl: any = null;
+            let idlErrorType: 'rpc_error' | 'idl_missing' | undefined = undefined;
+
+            if (!isNative) {
+              try {
+                idl = await resolveIdl(programId, activeConnection);
+                if (!idl) {
+                  idlErrorType = 'idl_missing';
+                }
+              } catch (err) {
+                console.error(`RawSight [Background]: RPC error resolving IDL for program ${programId}`, err);
+                idlErrorType = 'rpc_error';
+              }
+            }
+
             const known = getKnownProgram(programId);
             let programName: string | undefined = undefined;
             if (isNative) {
@@ -80,6 +94,10 @@ export default defineBackground(() => {
               idl,
               programName
             );
+
+            if (idlErrorType) {
+              decodedIx.errorType = idlErrorType;
+            }
 
             decodedIxs.push(decodedIx);
           }

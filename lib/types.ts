@@ -12,6 +12,7 @@ export interface DecodedInstruction {
   instructionName: string;
   args: Record<string, any>;
   accounts: DecodedAccount[];
+  errorType?: 'rpc_error' | 'idl_missing';
 }
 
 export interface DecodedTransaction {

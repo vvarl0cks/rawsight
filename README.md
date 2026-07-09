@@ -100,6 +100,10 @@ To verify that instruction decoding is operating correctly (and ensure no regres
 
 ## Changelog
 
+### [0.9.0] - 2026-07-09
+- feat: add timeout (5s) and fail-fast handling in IDL resolution flow
+- feat: differentiate RPC connection issues vs missing IDLs in the overlay UI
+
 ### [0.8.0] - 2026-07-09
 - feat: finalize Settings popup (custom RPC overrides in chrome.storage.sync, site permission toggles, manual IDL file/JSON cache uploads)
 - chore: compile branding icon sets (16/32/48/128px) and bundle manifest validations for Chrome Web Store submission
