@@ -100,6 +100,9 @@ To verify that instruction decoding is operating correctly (and ensure no regres
 
 ## Changelog
 
+### [0.11.0] - 2026-07-09
+- fix: correct Jupiter Aggregator v6 program ID typo and add Raydium AMM Router program addresses to known registry
+
 ### [0.10.0] - 2026-07-09
 - fix: preserve all transactions when multiple signed via signAllTransactions (adds index-aware batch tab selectors to overlay UI)
 

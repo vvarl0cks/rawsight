@@ -199,6 +199,14 @@ export const KNOWN_PROGRAMS: Record<string, KnownProgram> = {
   'JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4': {
     name: 'Jupiter Aggregator v6',
     idl: jupiterV6Idl
+  },
+  'routeUGWgWzqBWFcrCfv8tritsqukccJPu3q5GPP3xS': {
+    name: 'Raydium AMM Router',
+    idl: null
+  },
+  'routeUGWgWzqBWFcrCfv8tritsqukccJPu3qSGPP3xS': {
+    name: 'Raydium AMM Router',
+    idl: null
   }
 };
 
