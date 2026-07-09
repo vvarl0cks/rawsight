@@ -3,14 +3,14 @@ const TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days cache TTL
 export async function getCachedIdl(programId: string): Promise<any | null> {
   try {
     const key = `idl_${programId}`;
-    const result = await chrome.storage.local.get(key);
-    const entry = result[key];
+    const result = await browser.storage.local.get(key);
+    const entry = result[key] as any;
     if (!entry) return null;
 
     const { idl, timestamp } = entry;
     if (Date.now() - timestamp > TTL_MS) {
       // Evict expired item
-      await chrome.storage.local.remove(key);
+      await browser.storage.local.remove(key);
       return null;
     }
     return idl;
@@ -27,7 +27,7 @@ export async function setCachedIdl(programId: string, idl: any): Promise<void> {
       idl,
       timestamp: Date.now(),
     };
-    await chrome.storage.local.set({ [key]: entry });
+    await browser.storage.local.set({ [key]: entry });
   } catch (err) {
     console.error(`RawSight [IDL Cache]: Failed to write cache for program ${programId}`, err);
   }

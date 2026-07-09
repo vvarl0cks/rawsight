@@ -25,7 +25,7 @@ export default defineContentScript({
         console.log(`RawSight [Content Script]: Intercepted raw transaction from ${provider || 'unknown'}`);
 
         // Forward raw transaction payload to the background worker
-        chrome.runtime.sendMessage({
+        browser.runtime.sendMessage({
           type: 'TX_INTERCEPTED',
           payload: {
             rawTx,
@@ -33,7 +33,7 @@ export default defineContentScript({
             timestamp: Date.now(),
             provider,
           },
-        }).catch((err) => {
+        }).catch((err: any) => {
           console.warn('RawSight [Content Script]: Failed to send message to background service worker', err);
         });
       }

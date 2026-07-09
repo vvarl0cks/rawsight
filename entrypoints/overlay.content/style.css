@@ -1,0 +1,474 @@
+/* CSS for WXT Shadow DOM Overlay UI */
+
+:host {
+  all: initial; /* Reset all inherited page styles */
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #e4e4e7;
+  box-sizing: border-box;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Base Variables */
+.rawsight-root {
+  --bg-panel: rgba(12, 12, 15, 0.9);
+  --bg-card: rgba(22, 22, 28, 0.7);
+  --border-color: rgba(255, 255, 255, 0.08);
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  
+  --color-accent: #9945ff; /* Solana Purple */
+  --color-success: #14f195; /* Solana Green */
+  --color-warning: #f59e0b; /* Amber */
+  --color-info: #06b6d4; /* Cyan */
+  
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--text-primary);
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 99999999;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+/* Interactive elements need pointer-events auto */
+.rawsight-badge,
+.rawsight-panel {
+  pointer-events: auto;
+}
+
+/* Floating Collapsed Badge */
+.rawsight-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, var(--color-accent) 0%, #14f195 100%);
+  color: #000;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 10px 16px;
+  border-radius: 9999px;
+  box-shadow: 0 4px 20px rgba(153, 69, 255, 0.4);
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s;
+  border: none;
+  letter-spacing: 0.5px;
+}
+
+.rawsight-badge:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 6px 24px rgba(153, 69, 255, 0.5);
+}
+
+.rawsight-badge:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Badge Loading State Indicator */
+.rawsight-badge-pulse {
+  width: 8px;
+  height: 8px;
+  background-color: #000;
+  border-radius: 50%;
+  animation: rawsight-pulse-ani 1.5s infinite;
+}
+
+@keyframes rawsight-pulse-ani {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.7);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 6px rgba(0, 0, 0, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(0, 0, 0, 0);
+  }
+}
+
+/* Floating Details Panel */
+.rawsight-panel {
+  display: flex;
+  flex-direction: column;
+  width: 420px;
+  max-height: 600px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(16px);
+  overflow: hidden;
+  animation: rawsight-slide-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: bottom right;
+}
+
+@keyframes rawsight-slide-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Panel Header */
+.rawsight-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-color);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.rawsight-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rawsight-title h2 {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  background: linear-gradient(to right, #ffffff, #d4d4d8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.rawsight-title-tag {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(153, 69, 255, 0.15);
+  color: #c084fc;
+  border: 1px solid rgba(153, 69, 255, 0.3);
+}
+
+.rawsight-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.rawsight-close-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+}
+
+/* Panel Content Body */
+.rawsight-body {
+  padding: 16px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Scrollbar Styling */
+.rawsight-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.rawsight-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.rawsight-body::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 9999px;
+}
+
+.rawsight-body::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Section Card */
+.rawsight-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Loading State (Progressive) */
+.rawsight-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  text-align: center;
+  gap: 16px;
+}
+
+.rawsight-spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid rgba(255, 255, 255, 0.05);
+  border-top-color: var(--color-accent);
+  border-radius: 50%;
+  animation: rawsight-spin 0.8s linear infinite;
+}
+
+@keyframes rawsight-spin {
+  to { transform: rotate(360deg); }
+}
+
+.rawsight-loading-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.rawsight-loading-subtitle {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* Metadata Subtext */
+.rawsight-meta-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-secondary);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  padding-bottom: 6px;
+  margin-bottom: 4px;
+}
+
+.rawsight-meta-value {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+/* Instruction Section */
+.rawsight-instruction-item {
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rawsight-instruction-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.rawsight-ix-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rawsight-ix-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-success);
+}
+
+.rawsight-ix-name.unknown {
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+.rawsight-program-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.rawsight-program-label {
+  font-size: 10px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  font-weight: bold;
+}
+
+.rawsight-program-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.rawsight-program-address {
+  font-family: monospace;
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+
+/* Fallback Notice Banner */
+.rawsight-fallback-banner {
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+  font-size: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+/* Arguments Panel */
+.rawsight-section-title {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+.rawsight-args-pre {
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 11px;
+  color: #38bdf8; /* Soft blue */
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-height: 180px;
+}
+
+/* Accounts Table/List */
+.rawsight-accounts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rawsight-account-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255, 255, 255, 0.015);
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  padding: 6px 10px;
+  border-radius: 6px;
+  gap: 12px;
+}
+
+.rawsight-account-identity {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rawsight-account-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rawsight-account-pubkey {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.rawsight-account-pubkey:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+}
+
+.rawsight-account-badges {
+  display: flex;
+  gap: 4px;
+}
+
+.rawsight-badge-tag {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+
+.rawsight-badge-tag.signer {
+  background: rgba(6, 182, 212, 0.15);
+  color: #22d3ee;
+  border: 1px solid rgba(6, 182, 212, 0.3);
+}
+
+.rawsight-badge-tag.writable {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+/* Raw Hex Box */
+.rawsight-hex-box {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 6px;
+  padding: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10px;
+  color: var(--text-secondary);
+  word-break: break-all;
+  white-space: pre-wrap;
+  max-height: 100px;
+  overflow-y: auto;
+}
+
+/* Panel Footer */
+.rawsight-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px 16px;
+  background: rgba(255, 255, 255, 0.01);
+  border-top: 1px solid var(--border-color);
+}
+
+.rawsight-footer-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.rawsight-footer-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.15);
+}

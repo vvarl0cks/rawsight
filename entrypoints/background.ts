@@ -1,4 +1,5 @@
 import { Connection, VersionedTransaction } from '@solana/web3.js';
+import { Browser } from 'wxt/browser';
 import { InterceptedTransactionMessage } from '~/lib/types';
 import { resolveIdl } from '~/lib/idl-resolver';
 import { decodeInstruction } from '~/lib/decoder';
@@ -11,7 +12,7 @@ export default defineBackground(() => {
   console.log('RawSight: Background service worker initialized');
   console.log(`RawSight [Background]: Using Solana RPC: ${rpcUrl}`);
 
-  browser.runtime.onMessage.addListener((message: any, sender) => {
+  browser.runtime.onMessage.addListener((message: any, sender: Browser.runtime.MessageSender) => {
     if (message?.type === 'TX_INTERCEPTED') {
       const typedMsg = message as InterceptedTransactionMessage;
       const { rawTx, url, timestamp, provider } = typedMsg.payload || {};
@@ -68,14 +69,14 @@ export default defineBackground(() => {
           console.log('RawSight [Background]: Decoded instructions:', decodedIxs);
 
           // 3. Send decoded transaction payload back to the originating tab
-          chrome.tabs.sendMessage(tabId, {
+          browser.tabs.sendMessage(tabId, {
             type: 'TX_DECODED',
             payload: {
               decodedInstructions: decodedIxs,
               url,
               timestamp,
             },
-          }).catch(err => {
+          }).catch((err: any) => {
             console.warn('RawSight [Background]: Failed to send TX_DECODED to content script:', err);
           });
 
