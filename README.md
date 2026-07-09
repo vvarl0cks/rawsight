@@ -5,9 +5,11 @@ A local-first, zero-knowledge Solana instruction decoder Chrome extension for de
 ## Screenshots
 
 <p align="center">
-  <img src="assets/decoder.png" width="380" alt="RawSight Decoder Panel" />
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="assets/settings.png" width="380" alt="RawSight Settings Panel" />
+  <img src="assets/decoder.png" width="250" alt="RawSight Decoder Panel" />
+  &nbsp;&nbsp;
+  <img src="assets/programs.png" width="250" alt="RawSight Interacted Programs Panel" />
+  &nbsp;&nbsp;
+  <img src="assets/settings.png" width="250" alt="RawSight Settings Panel" />
 </p>
 
 ## Privacy Statement (Local-First & Zero-Knowledge)
