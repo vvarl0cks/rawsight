@@ -3,7 +3,12 @@
 A local-first, zero-knowledge Solana instruction decoder Chrome extension for developers. See what you are actually signing before approving transactions.
 
 ## Screenshots
-*(add screenshot here after testing)*
+
+<p align="center">
+  <img src="assets/decoder.png" width="380" alt="RawSight Decoder Panel" />
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="assets/settings.png" width="380" alt="RawSight Settings Panel" />
+</p>
 
 ## Privacy Statement (Local-First & Zero-Knowledge)
 **Your keys, your transactions, your privacy.** 
